@@ -37,6 +37,7 @@ vim.pack.add({
     { src = 'https://github.com/L3MON4D3/LuaSnip' },
     { src = 'https://github.com/rafamadriz/friendly-snippets' },
     { src = 'https://github.com/chomosuke/typst-preview.nvim' },
+    { src = 'https://github.com/kdheepak/lazygit.nvim' },
 })
 
 vim.g.mapleader =  " "
@@ -52,3 +53,4 @@ vim.keymap.set('n', 'n', 'nzzzv', { noremap = true, silent = true })
 vim.keymap.set('n', 'N', 'Nzzzv', { noremap = true, silent = true })
 vim.keymap.set('n', '<leader>o', 'm`o<Esc>``', { noremap = true, silent = true })
 vim.keymap.set('n', '<leader>O', 'm`O<Esc>``', { noremap = true, silent = true })
+vim.keymap.set('n', '<leader>lg', '<cmd>LazyGit<cr>', { noremap = true, silent = true })
