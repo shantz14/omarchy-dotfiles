@@ -1,12 +1,17 @@
 #!/usr/bin/bash
 # Sort loose files in a directory (default ~/Downloads) into subfolders by extension.
-# Usage: sort-downloads.sh [-n|--dry-run] [dir]
+# Usage: sort-downloads.sh [-n|--dry-run] [-r|--resumes-only] [dir]
 
 dry_run=0
-if [[ $1 == "-n" || $1 == "--dry-run" ]]; then
-    dry_run=1
+resumes_only=0
+while [[ $1 == -* ]]; do
+    case "$1" in
+        -n|--dry-run)      dry_run=1 ;;
+        -r|--resumes-only) resumes_only=1 ;;
+        *) echo "unknown option: $1" >&2; exit 1 ;;
+    esac
     shift
-fi
+done
 
 target="${1:-$HOME/Downloads}"
 if [[ ! -d $target ]]; then
@@ -19,22 +24,22 @@ category_for() {
 
     # multi-part extensions first
     case "$name" in
-        *.pkg.tar.zst|*.pkg.tar.xz) echo Installers; return ;;
-        *.appimage) echo Installers; return ;;
+        *.pkg.tar.zst|*.pkg.tar.xz) echo installers; return ;;
+        *.appimage) echo installers; return ;;
     esac
 
     case "${name##*.}" in
-        pdf|doc|docx|odt|rtf|txt|md|epub)            echo Documents ;;
-        xls|xlsx|ods|csv)                            echo Spreadsheets ;;
-        ppt|pptx|odp|key)                            echo Presentations ;;
-        jpg|jpeg|png|gif|webp|svg|bmp|heic|ico)      echo Images ;;
-        mp4|mkv|mov|webm|avi)                        echo Videos ;;
-        mp3|flac|wav|ogg|m4a)                        echo Audio ;;
-        zip|tar|gz|tgz|xz|bz2|zst|7z|rar)            echo Archives ;;
-        exe|msi|deb|rpm|dmg)                         echo Installers ;;
-        iso|img)                                     echo DiskImages ;;
-        tla|py|sh|rs|js|ts|json|yaml|yml|toml|c|cpp|h) echo Code ;;
-        *)                                           echo Misc ;;
+        pdf|doc|docx|odt|rtf|txt|md|epub)            echo documents ;;
+        xls|xlsx|ods|csv)                            echo spreadsheets ;;
+        ppt|pptx|odp|key)                            echo presentations ;;
+        jpg|jpeg|png|gif|webp|svg|bmp|heic|ico)      echo images ;;
+        mp4|mkv|mov|webm|avi)                        echo videos ;;
+        mp3|flac|wav|ogg|m4a)                        echo audio ;;
+        zip|tar|gz|tgz|xz|bz2|zst|7z|rar)            echo archives ;;
+        exe|msi|deb|rpm|dmg)                         echo installers ;;
+        iso|img)                                     echo diskImages ;;
+        tla|py|sh|rs|js|ts|json|yaml|yml|toml|c|cpp|h) echo code ;;
+        *)                                           echo misc ;;
     esac
 }
 
@@ -68,11 +73,21 @@ for file in "$target"/*; do
     case "${name,,}" in
         *.part|*.crdownload|*.tmp|*.download) continue ;;
     esac
-    # skip files touched in the last minute (may still be writing)
-    (( now - $(stat -c %Y "$file") < 60 )) && continue
-
-    category=$(category_for "$name")
-    dest=$(unique_dest "$target/$category" "$name")
+    # resumes: IsaacSchwarz_<Company>.pdf -> documents/resumes/<Company>/IsaacSchwarz.pdf
+    # no age check: chromium only renames to the final name once the download is done;
+    # firefox/zen leaves an empty placeholder next to name.part, so wait for that to go
+    if [[ $name =~ ^IsaacSchwarz_([A-Za-z0-9.\&-]+)\ ?(\([0-9]+\))?\.pdf$ \
+          && ${BASH_REMATCH[1]} != CoverLetter* ]]; then
+        [[ -s $file && ! -e $file.part && ! -e $file.crdownload ]] || continue
+        category="documents/resumes/${BASH_REMATCH[1]}"
+        dest=$(unique_dest "$target/$category" "IsaacSchwarz.pdf")
+    else
+        (( resumes_only )) && continue
+        # skip files touched in the last minute (may still be writing)
+        (( now - $(stat -c %Y "$file") < 60 )) && continue
+        category=$(category_for "$name")
+        dest=$(unique_dest "$target/$category" "$name")
+    fi
 
     if (( dry_run )); then
         echo "[dry-run] $name -> $category/$(basename "$dest")"

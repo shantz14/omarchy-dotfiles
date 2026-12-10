@@ -35,8 +35,11 @@ function ColorMyPencils(color)
         on_highlights = function(highlights, colors) end,
     })
 
-    color = color or "tokyonight"
-    vim.cmd.colorscheme(color)
+    if color then
+        vim.cmd.colorscheme(color)
+    else
+        require("config.omarchy_theme").setup()
+    end
 
     -- vim.api.nvim_set_hl(0, "Normal", {bg = "none"})
     -- vim.api.nvim_set_hl(0, "NormalFloat", {bg = "none"})

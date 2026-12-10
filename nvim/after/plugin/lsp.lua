@@ -18,6 +18,24 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 local lsp_capabilities = require('cmp_nvim_lsp').default_capabilities()
 
+-- ansiblels only attaches to yaml.ansible, so detect ansible files by path
+vim.filetype.add({
+  pattern = {
+    ['.*/playbooks/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/roles/.*/tasks/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/roles/.*/handlers/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/roles/.*/defaults/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/roles/.*/vars/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/roles/.*/meta/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/group_vars/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/host_vars/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/tasks/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/handlers/.*%.ya?ml'] = 'yaml.ansible',
+    ['.*/site%.ya?ml'] = 'yaml.ansible',
+    ['.*/playbook.*%.ya?ml'] = 'yaml.ansible',
+  },
+})
+
 require('mason').setup({})
 require('mason-lspconfig').setup({
   ensure_installed = {},
